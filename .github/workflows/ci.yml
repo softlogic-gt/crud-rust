@@ -61,6 +61,10 @@ jobs:
             - name: Check formatting
               run: cargo fmt --check
 
+            # Dev-dependencies enable a database driver, so build the crate on its own.
+            - name: Build standalone
+              run: cargo build
+
             - name: Lint
               run: cargo clippy --all-targets -- -D warnings
 
