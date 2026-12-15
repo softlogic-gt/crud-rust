@@ -1,0 +1,14 @@
+{
+    "name": "softlogic-gt/csgt-crud-parity",
+    "description": "Runs csgt/crud to record the outputs the Rust port must reproduce.",
+    "type": "project",
+    "require": {
+        "php": "^8.3",
+        "csgt/crud": "8.0.32",
+        "orchestra/testbench": "^11.0"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

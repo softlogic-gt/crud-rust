@@ -1,0 +1,137 @@
+{
+    "case": "edit-form",
+    "upstream": "csgt/crud",
+    "version": "v8.0.32",
+    "php": "8.3.37",
+    "output": {
+        "edit": {
+            "view": "csgtcrud::edit",
+            "pathstore": "catalogs/clients/1/",
+            "template": "layouts.app",
+            "breadcrumb": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item\">\n                                <a href=\"catalogs/clients/1\">Clients</a>\n                            </li>\n                            <li class=\"breadcrumb-item active\">\n                                <i class=\"far fa-pencil\"></i> Editar\n                            </li></ol>",
+            "columns": [
+                "name",
+                "country_id",
+                "tags",
+                "balance",
+                "active",
+                "notes"
+            ],
+            "data": {
+                "id": 1,
+                "name": "Acme",
+                "country_id": 1,
+                "balance": "100.50",
+                "active": 1
+            },
+            "combos": {
+                "country_id": {
+                    "1": "Guatemala",
+                    "2": "Mexico",
+                    "3": "Belize"
+                },
+                "tags": {
+                    "1": "vip",
+                    "2": "new",
+                    "3": "late"
+                }
+            },
+            "queryParameters": "?page=2",
+            "uses": {
+                "selectize": true,
+                "summernote": true
+            }
+        },
+        "edit-no-query": {
+            "view": "csgtcrud::edit",
+            "pathstore": "clients/3/",
+            "template": "layouts.app",
+            "breadcrumb": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item\">\n                                <a href=\"clients/3\">Clients</a>\n                            </li>\n                            <li class=\"breadcrumb-item active\">\n                                <i class=\"far fa-pencil\"></i> Editar\n                            </li></ol>",
+            "columns": [
+                "name",
+                "country_id",
+                "tags",
+                "balance",
+                "active",
+                "notes"
+            ],
+            "data": {
+                "id": 3,
+                "name": "Cielo",
+                "country_id": 1,
+                "balance": "2500.00",
+                "active": 1
+            },
+            "combos": {
+                "country_id": {
+                    "1": "Guatemala",
+                    "2": "Mexico",
+                    "3": "Belize"
+                },
+                "tags": {
+                    "1": "vip",
+                    "2": "new",
+                    "3": "late"
+                }
+            },
+            "queryParameters": "",
+            "uses": {
+                "selectize": true,
+                "summernote": true
+            }
+        },
+        "create": {
+            "view": "csgtcrud::edit",
+            "pathstore": "catalogs/clients/",
+            "template": "layouts.app",
+            "breadcrumb": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item\">\n                                <a href=\"catalogs/clients/\">Clients</a>\n                            </li>\n                            <li class=\"breadcrumb-item active\">\n                                <i class=\"far fa-plus-circle\"></i> Nuevo\n                            </li></ol>",
+            "columns": [
+                "name",
+                "country_id",
+                "tags",
+                "balance",
+                "active",
+                "notes"
+            ],
+            "data": null,
+            "combos": {
+                "country_id": {
+                    "1": "Guatemala",
+                    "2": "Mexico",
+                    "3": "Belize"
+                },
+                "tags": {
+                    "1": "vip",
+                    "2": "new",
+                    "3": "late"
+                }
+            },
+            "queryParameters": "",
+            "uses": {
+                "selectize": true,
+                "summernote": true
+            }
+        },
+        "breadcrumb-index": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item active\">Clients</li></ol>",
+        "breadcrumb-edit": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item\">\n                                <a href=\"catalogs/clients/\">Clients</a>\n                            </li>\n                            <li class=\"breadcrumb-item active\">\n                                <i class=\"far fa-pencil\"></i> Editar\n                            </li></ol>",
+        "breadcrumb-create": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item\">\n                                <a href=\"catalogs/clients/\">Clients</a>\n                            </li>\n                            <li class=\"breadcrumb-item active\">\n                                <i class=\"far fa-plus-circle\"></i> Nuevo\n                            </li></ol>",
+        "breadcrumb-custom-index": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item active\"><i class=\"fa fa-book\"></i> Catalogs</li><li class=\"breadcrumb-item\"><a href=\"/catalogs/groups\">Groups</a></li><li class=\"breadcrumb-item\"><a href=\"/catalogs/clients\"><i class=\"fa fa-users\"></i> Clients</a></li></ol>",
+        "breadcrumb-custom-edit": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item active\"><i class=\"fa fa-book\"></i> Catalogs</li><li class=\"breadcrumb-item\">\n                                            <a href=\"/catalogs/groups\">Groups</a>\n                                        </li><li class=\"breadcrumb-item\">\n                                        <a href=\"/catalogs/clients\"><i class=\"fa fa-users\"></i> Clients\n                                        </a>\n                                    </li><li class=\"breadcrumb-item active\">\n                                <i class=\"fa fa-pencil\"></i> Editar\n                            </li></ol>",
+        "breadcrumb-custom-create": "<ol class=\"breadcrumb float-sm-right float-sm-end\"><li class=\"breadcrumb-item active\"><i class=\"fa fa-book\"></i> Catalogs</li><li class=\"breadcrumb-item\">\n                                            <a href=\"/catalogs/groups\">Groups</a>\n                                        </li><li class=\"breadcrumb-item\">\n                                            <a href=\"/catalogs/clients\"><i class=\"fa fa-users\"></i> Clients</a>\n                                        </li><li class=\"breadcrumb-item active\">\n                                <i class=\"fa fa-plus-circle\"></i> Nuevo\n                            </li></ol>",
+        "breadcrumb-hidden": "",
+        "show-json": {
+            "id": 1,
+            "name": "Acme",
+            "country_id": 1,
+            "active": 1,
+            "balance": "100.50",
+            "opens_at": "08:00:00",
+            "registered_at": "2026-01-05 10:00:00",
+            "born_on": "1990-03-04",
+            "secret": "s1",
+            "notes": null
+        },
+        "show-missing": [],
+        "show-html": null
+    }
+}

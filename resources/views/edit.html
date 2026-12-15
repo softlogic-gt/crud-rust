@@ -1,0 +1,18 @@
+{% extends layout %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}{{ breadcrumb|safe }}{% endblock %}
+{% block content %}
+{#- Values reach Vue as JSON props in single-quoted attributes: never as printed text, which the
+    Vue delimiter neutraliser would alter, so a record holding "{{ }}" round-trips unchanged. -#}
+<crud-form
+    action="{{ action }}"
+    method="{{ "PUT" if editing else "POST" }}"
+    cancel-url="{{ pathstore }}{{ queryParameters }}"
+    csrf-token="{{ csrf_token() }}"
+    :fields='{{ columns|tojson }}'
+    :record='{{ data|tojson }}'
+    :combos='{{ combos|tojson }}'
+    :errors='{{ errors|tojson }}'
+    :labels='{{ labels|tojson }}'></crud-form>
+{% endblock %}

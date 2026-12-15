@@ -1,0 +1,21 @@
+[package]
+name = "csgt-crud"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Declarative CRUD screens for CSGT apps: listing, filters, forms and validation on Laravel for Rust."
+repository = "https://github.com/softlogic-gt/crud-rust"
+publish = false
+include = ["src/**", "resources/**", "Cargo.toml", "README.md"]
+
+[dependencies]
+laravel-rust = { version = "0.3", default-features = false, features = ["database"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The framework's own way to register a trait contract (docs/container.md, "Trait contracts").
+async-trait = "0.1"
+# `#[derive(Status)]` of the framework builds on it (docs/packages.md, "Errors").
+thiserror = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.3", default-features = false, features = ["minijinja", "database-mysql"] }
