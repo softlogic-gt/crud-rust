@@ -1,0 +1,86 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    CARGO_TERM_COLOR: always
+    CARGO_INCREMENTAL: 0
+    # Lets Cargo fetch the private softlogic-gt/csgt-* dependencies.
+    CARGO_NET_GIT_FETCH_WITH_CLI: true
+
+jobs:
+    rust:
+        name: ${{ matrix.toolchain }}
+        runs-on: ubuntu-latest
+        strategy:
+            matrix:
+                toolchain: [stable, '1.99']
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: password
+                    MYSQL_DATABASE: laravel
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd "mysqladmin ping -ppassword"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 20
+        env:
+            DATABASE_URL: mysql://root:password@127.0.0.1:3306/laravel
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Allow private csgt dependencies
+              env:
+                  TOKEN: ${{ secrets.CSGT_REPOS_TOKEN }}
+              if: env.TOKEN != ''
+              run: git config --global url."https://x-access-token:${TOKEN}@github.com/softlogic-gt/".insteadOf "https://github.com/softlogic-gt/"
+
+            - uses: dtolnay/rust-toolchain@master
+              with:
+                  toolchain: ${{ matrix.toolchain }}
+                  components: rustfmt, clippy, llvm-tools-preview
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Check formatting
+              run: cargo fmt --check
+
+            # Dev-dependencies enable a database driver, so build the crate on its own.
+            - name: Build standalone
+              run: cargo build
+
+            - name: Lint
+              run: cargo clippy --all-targets -- -D warnings
+
+            - name: Test
+              if: matrix.toolchain != 'stable'
+              run: cargo test
+
+            - uses: taiki-e/install-action@v2
+              if: matrix.toolchain == 'stable'
+              with:
+                  tool: cargo-llvm-cov,cargo-deny
+
+            - name: Test with coverage
+              if: matrix.toolchain == 'stable'
+              run: cargo llvm-cov --fail-under-lines 80
+
+            - name: Audit dependencies
+              if: matrix.toolchain == 'stable'
+              run: cargo deny check

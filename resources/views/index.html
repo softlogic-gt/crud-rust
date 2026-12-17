@@ -1,0 +1,15 @@
+{% extends layout %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}{{ breadcrumb|safe }}{% endblock %}
+{% block content %}
+{% if session("message") %}
+<div class="alert alert-{{ session("type") or "info" }}" role="alert">{{ session("message") }}</div>
+{% endif %}
+<crud-index
+    schema-url="{{ schema_url }}"
+    csrf-token="{{ csrf_token() }}"
+    loading-label="{{ labels.sProcessing }}"
+    error-label="{{ labels.cargaerror }}"
+    retry-label="{{ labels.reintentar }}"></crud-index>
+{% endblock %}

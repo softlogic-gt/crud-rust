@@ -1,0 +1,4 @@
+/target/
+/parity/vendor/
+/parity/composer.lock
+/.env.testing
