@@ -4,6 +4,11 @@ All notable changes to this package are documented here. Versions follow the `la
 
 ## Unreleased
 
+- `Crud::soft_deletes(column)`: `destroy` sets the column instead of deleting, and the listing, `show`, `detail`, `edit` and `update` skip those rows. Opt-in.
+- `Field::readonly()`: shown in the forms (disabled in `CrudForm.vue`) and the listing, never written by `store`/`update`. Opt-in.
+- `Field::combobox_with` and `Field::enumeration_with`: options read from an async closure each time the form is built. Opt-in.
+- `crud_routes!` accepts a closure `|route, action|` called with every generated route, to set `.permission(..)` or middleware per route.
+
 - Repository created from the csgt package template.
 - `Crud<M>`: typed builder for listing, filters, forms and validation over a `#[model]`, with declared relations.
 - Actions `index` (Vue schema and page), `data`, `create`, `store`, `edit`, `update`, `destroy`, `show`, `detail`; `handlers!` and `crud_routes!`.

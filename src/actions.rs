@@ -267,8 +267,13 @@ impl<M: Model + Serialize> Crud<M> {
 
     // ---- Reading one record ---------------------------------------------------------------
 
+    /// The one live record: a soft-deleted row is as good as gone.
     fn record_query(&self, id: &str) -> Builder {
-        db::table(Self::table()).filter(col(Self::key()).eq(key_value(id)))
+        let query = db::table(Self::table()).filter(col(Self::key()).eq(key_value(id)));
+        match &self.soft_delete {
+            Some(column) => query.filter(col(column.as_str()).is_null()),
+            None => query,
+        }
     }
 
     /// The columns of the model as a JSON object, or `None` when there is no such row.
@@ -358,7 +363,7 @@ impl<M: Model + Serialize> Crud<M> {
                     combos.insert(field.column().to_owned(), options);
                 }
                 (FieldType::Combobox | FieldType::Enum, _) => {
-                    combos.insert(field.column().to_owned(), field.options().to_vec());
+                    combos.insert(field.column().to_owned(), field.current_options().await?);
                 }
                 _ => {}
             }
@@ -488,7 +493,10 @@ impl<M: Model + Serialize> Crud<M> {
 
         for field in &self.fields {
             let name = field.column();
-            if !field.is_editable() || field.field().contains('.') || !matches!(field.kind(), kind if self.writes(kind))
+            if !field.is_editable()
+                || field.is_readonly()
+                || field.field().contains('.')
+                || !matches!(field.kind(), kind if self.writes(kind))
             {
                 continue;
             }
@@ -514,6 +522,13 @@ impl<M: Model + Serialize> Crud<M> {
             values = values.set(name, bound);
         }
         for (name, value) in extra {
+            if self
+                .fields
+                .iter()
+                .any(|field| field.column() == name && field.is_readonly())
+            {
+                continue;
+            }
             if !self
                 .fields
                 .iter()
@@ -556,7 +571,11 @@ impl<M: Model + Serialize> Crud<M> {
     }
 
     async fn sync(&self, input: &Map<String, Value>, id: &str) -> laravel::Result<()> {
-        for field in self.fields.iter().filter(|field| field.kind() == FieldType::Multi) {
+        for field in self
+            .fields
+            .iter()
+            .filter(|field| field.kind() == FieldType::Multi && !field.is_readonly())
+        {
             let (
                 Some(value),
                 Some(Relation {
@@ -605,7 +624,7 @@ impl<M: Model + Serialize> Crud<M> {
         let editable: Vec<Field> = self
             .fields
             .iter()
-            .filter(|field| field.is_editable())
+            .filter(|field| field.is_editable() && !field.is_readonly())
             .cloned()
             .collect();
         let errors = rules::validate(&editable, input, &Self::labels(), editing).await?;
@@ -719,7 +738,15 @@ impl<M: Model + Serialize> Crud<M> {
         }
         let labels = Self::labels();
 
-        let deleted = self.record_query(id).delete().await;
+        let deleted = match &self.soft_delete {
+            Some(column) => {
+                let now = laravel::now().timestamp().strftime("%Y-%m-%d %H:%M:%S").to_string();
+                self.record_query(id)
+                    .update(Values::new().set(column.as_str(), now))
+                    .await
+            }
+            None => self.record_query(id).delete().await,
+        };
         let (message, kind) = match deleted {
             Ok(_) => (labels.get("registroeliminado"), "warning"),
             Err(error) => {
@@ -741,11 +768,9 @@ impl<M: Model + Serialize> Crud<M> {
 /// What the request wrote, as JSON: the declared fields it carried and the hidden values.
 fn values_json<M: Model + Serialize>(input: &Map<String, Value>, crud: &Crud<M>) -> Map<String, Value> {
     let mut written = Map::new();
-    for field in crud
-        .fields
-        .iter()
-        .filter(|field| field.is_editable() && !field.field().contains('.') && crud.writes(field.kind()))
-    {
+    for field in crud.fields.iter().filter(|field| {
+        field.is_editable() && !field.is_readonly() && !field.field().contains('.') && crud.writes(field.kind())
+    }) {
         if field.kind() == FieldType::Password {
             continue;
         }

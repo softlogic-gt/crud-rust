@@ -103,7 +103,10 @@ The fixtures in `parity/fixtures/` come from `parity/run.sh`, which installs the
 | PHP | Rust | Test | Status |
 |---|---|---|---|
 | `CrudServiceProvider`: views, translations (`es`, `en`) | the provider embeds the views and labels (`resources/lang/{en,es}.json`) | `labels::tests::*`, `provider::*` | changed |
-| `ResourceRegistrar`: `data` and `detail` routes | `crud_routes!` | `routes::*` | changed |
+| `ResourceRegistrar`: `data` and `detail` routes | `crud_routes!`; an optional closure configures each route (`.permission(..)`) | `routes::*`, `extensions::crud_routes_can_configure_each_route_by_action` | changed |
+| no soft-delete support (`destroy` always `delete()`s) | opt-in `Crud::soft_deletes(column)` | `extensions::soft_deletes_*` | added ([ADR 0007](decisions/0007-opt-in-extensions.md)) |
+| no read-only form fields (`editable(false)` hides the field) | opt-in `Field::readonly()` | `extensions::a_readonly_field_shows_in_the_form_but_is_never_written` | added ([ADR 0007](decisions/0007-opt-in-extensions.md)) |
+| combobox `collection` is built when the controller is | opt-in `Field::combobox_with` / `enumeration_with` read per request | `extensions::lazy_options_are_read_each_time_the_form_is_built` | added ([ADR 0007](decisions/0007-opt-in-extensions.md)) |
 | `make:crud` | `make:crud` writes a handler module | `commands::make_crud_writes_a_handler_module_and_refuses_to_overwrite_it` | changed |
 | `vendor:publish` of the JS | `crud:publish` | `commands::crud_publish_copies_the_vue_components` | changed ([ADR 0003](decisions/0003-vue-asset-delivery.md)) |
 | `Cancerbero` facade used by the stub | `Permissions` trait | | changed |

@@ -319,6 +319,9 @@ impl<M: Model + Serialize> Crud<M> {
         for join in &self.left_joins {
             query = query.left_join(join.table.as_str(), join_condition(join));
         }
+        if let Some(column) = &self.soft_delete {
+            query = query.filter(col(format!("{table}.{column}")).is_null());
+        }
         for condition in &self.wheres {
             query = query.filter(condition.clone());
         }

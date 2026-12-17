@@ -1,3 +1,8 @@
+use std::fmt;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+
 use serde::Serialize;
 use serde_json::Value;
 
@@ -24,6 +29,18 @@ pub enum FieldType {
     Url,
     Summernote,
     Securefile,
+}
+
+type OptionsFuture = Pin<Box<dyn Future<Output = laravel::Result<Vec<(String, String)>>> + Send>>;
+
+/// Where a select reads its options from each time the form is built.
+#[derive(Clone)]
+struct OptionsSource(Arc<dyn Fn() -> OptionsFuture + Send + Sync>);
+
+impl fmt::Debug for OptionsSource {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("OptionsSource")
+    }
 }
 
 /// One column of a CRUD: how it is read, listed, edited and validated.
@@ -55,6 +72,10 @@ pub struct Field {
     foreign: bool,
     utc: bool,
     edit_class: String,
+    #[serde(skip)]
+    readonly: bool,
+    #[serde(skip)]
+    lazy: Option<OptionsSource>,
     #[serde(skip)]
     rules: Vec<Rule>,
     #[serde(skip)]
@@ -90,6 +111,8 @@ impl Field {
             foreign: true,
             utc: true,
             edit_class: "col-sm-12".to_owned(),
+            readonly: false,
+            lazy: None,
             rules: Vec::new(),
             relation: None,
         }
@@ -145,6 +168,38 @@ impl Field {
         combobox
     }
 
+    /// A [`combobox`](Self::combobox) whose options come from `source`, which runs every time the form is
+    /// built, so they are as fresh as the database:
+    ///
+    /// ```ignore
+    /// Field::combobox_with("country_id", || async {
+    ///     let rows = query!("SELECT id, name FROM countries ORDER BY name")
+    ///         .select_as::<(u64, String)>()
+    ///         .await?;
+    ///     Ok(rows.into_iter().map(|(id, name)| (id.to_string(), name)).collect())
+    /// })
+    /// ```
+    pub fn combobox_with<F, Fut>(field: impl Into<String>, source: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = laravel::Result<Vec<(String, String)>>> + Send + 'static,
+    {
+        let mut combobox = Self::combobox(field, Vec::<(String, String)>::new());
+        combobox.lazy = Some(OptionsSource(Arc::new(move || Box::pin(source()))));
+        combobox
+    }
+
+    /// An [`enumeration`](Self::enumeration) whose options come from `source`, as in [`combobox_with`](Self::combobox_with).
+    pub fn enumeration_with<F, Fut>(field: impl Into<String>, source: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = laravel::Result<Vec<(String, String)>>> + Send + 'static,
+    {
+        let mut enumeration = Self::enumeration(field, Vec::<(String, String)>::new());
+        enumeration.lazy = Some(OptionsSource(Arc::new(move || Box::pin(source()))));
+        enumeration
+    }
+
     /// A select over `options` (value, label) that shows in the listing too.
     pub fn enumeration<K: ToString, L: Into<String>>(
         field: impl Into<String>,
@@ -188,6 +243,14 @@ impl Field {
             .into_iter()
             .map(|(key, label)| (key.to_string(), label.into()))
             .collect();
+        self
+    }
+
+    /// Shows the field in the form (disabled) and in the listing, but never writes it: `store` and
+    /// `update` ignore whatever the request sends for it. For columns the database or a trigger owns.
+    #[must_use]
+    pub const fn readonly(mut self) -> Self {
+        self.readonly = true;
         self
     }
 
@@ -326,6 +389,11 @@ impl Field {
     }
 
     #[must_use]
+    pub const fn is_readonly(&self) -> bool {
+        self.readonly
+    }
+
+    #[must_use]
     pub const fn is_foreign(&self) -> bool {
         self.foreign
     }
@@ -363,6 +431,14 @@ impl Field {
     #[must_use]
     pub const fn many(&self) -> Option<&Relation> {
         self.relation.as_ref()
+    }
+
+    /// The options of a select: the fixed ones, or what the lazy source returns now.
+    pub(crate) async fn current_options(&self) -> laravel::Result<Vec<(String, String)>> {
+        match &self.lazy {
+            Some(source) => (source.0)().await,
+            None => Ok(self.options.clone()),
+        }
     }
 
     /// The relation and column of a `relation.column` field read through a declared relation.
@@ -465,6 +541,7 @@ impl Field {
             "default": self.default,
             "class": self.edit_class,
             "decimals": self.decimals,
+            "readonly": self.readonly,
             "options": self.options,
             "filepath": self.filepath,
             "utc": self.utc,

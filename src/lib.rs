@@ -29,6 +29,8 @@ pub use self::error::CrudError;
 pub use self::field::{Field, FieldType, FilterColumn};
 pub use self::labels::Labels;
 pub use self::listing::{RowOptions, RowView};
+#[doc(hidden)]
+pub use self::macros::configurer;
 pub use self::permissions::{AllowAll, CrudPermissions, Permissions, ReadOnly};
 pub use self::relation::Relation;
 pub use self::rules::{Errors, Rule};

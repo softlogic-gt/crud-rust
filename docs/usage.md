@@ -70,11 +70,18 @@ A field name is a column of the model (`name`), a column of a declared relation 
 
 Options: `.label`, `.editable`, `.show`, `.class`, `.default_value`, `.decimals`, `.width`, `.height`, `.target`, `.foreign`, `.utc`, `.edit_class`, `.rules`.
 
+Opt-ins that keep the PHP behaviour unless you ask for them:
+
+- `Field::readonly()`: the field shows in the create and edit forms (disabled in `CrudForm.vue`) and in the listing, but `store`, `update` and `store_with`/`update_with` never write it, and its rules are not checked. For columns a trigger or the database owns. `.hidden(..)` values are still written.
+- `Field::combobox_with(field, || async { Ok(options) })` and `Field::enumeration_with(..)`: the options are read from a closure every time the form is built, so a combobox over a table is never stale. The closure returns `laravel::Result<Vec<(String, String)>>` (value, label).
+
 Rules: `Required`, `Nullable`, `Email`, `Numeric`, `Integer`, `Boolean`, `Url`, `Date`, `Min`, `Max`, `In`, `NotIn`, `Same`, `Unique`. Messages are Laravel's, in English or Spanish.
 
 ## The listing
 
 `.filter(condition)`, `.filter_raw(sql)`, `.left_join(..)`, `.query_scope(|query| query.filter(..))` (runs before the totals), `.order_by(column, Direction)`, `.per_page(n)` (`-1` is all), `.show_search`, `.responsive`, `.state_save`, `.row_options(|row| RowOptions::default().destroy(false))`, `.extra_button`, `.extra_action`, `.breadcrumb([Crumb])`, `.show_breadcrumb(false)`.
+
+`Crud::soft_deletes("deleted_at")` makes `destroy` set that datetime column to now instead of running `DELETE`. The listing and its totals, `show`, `detail`, `edit` and `update` then treat those rows as missing (`404`). Without it `destroy` deletes the row. Restoring is the app's to do.
 
 ## Permissions
 
@@ -85,6 +92,23 @@ app.singleton_as(async |_| Ok(Arc::new(MyPermissions) as Arc<dyn Permissions>));
 ```
 
 The buttons follow it, and the actions answer `403` without the permission.
+
+### Per-route permissions
+
+`crud_routes!` takes an optional closure, called with every route it registers and the name of its handler (`"index"`, `"create"`, `"store"`, `"data"`, `"show"`, `"edit"`, `"detail"`, `"update"` for both `PUT` and `PATCH`, `"destroy"`). Use it to declare what each route needs, for example with `csgt-cancerbero`'s `RoutePermission`:
+
+```rust
+use csgt_cancerbero::RoutePermission;
+
+csgt_crud::crud_routes!(route, "/reports/sales", sales, |route, action| {
+    // The listing and its data share one permission; everything else keeps the handler-path rule.
+    if matches!(action, "index" | "data") {
+        route.permission(Acl::requires("reports.sales.index"));
+    }
+});
+```
+
+The closure may add any route option (`.middleware(..)`, `.without_middleware::<T>()`). This crate does not depend on `csgt-cancerbero`: it only hands you each route.
 
 ## Forms and Vue
 
