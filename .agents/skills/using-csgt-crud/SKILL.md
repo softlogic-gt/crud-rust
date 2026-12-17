@@ -35,6 +35,8 @@ csgt_crud::crud_routes!(route, "/clients", clients);     // their nine routes
 - Fields are typed constructors (`Field::text`, `numeric`, `date`, `datetime`, `time`, `boolean`, `password`, `textarea`, `url`, `summernote`, `combobox`, `enumeration`, `multi`, `file`, `image`, `secure_file`). A column the model lacks, or an undeclared relation, answers `500` with its name.
 - Listing: `.filter`, `.filter_raw`, `.left_join`, `.query_scope`, `.order_by`, `.per_page`, `.row_options`, `.extra_button`, `.extra_action`, `.breadcrumb`.
 - Permissions: `.permissions(CrudPermissions)` or the `Permissions` trait. The default is read-only (create, update and destroy denied, `403`); opt in to everything with `Arc::new(AllowAll)`.
+- Opt-ins (default behaviour is unchanged): `Crud::soft_deletes("deleted_at")` (destroy sets the column; listing, show, edit, update skip those rows), `Field::readonly()` (shown, disabled in the form, never written), `Field::combobox_with(field, || async { Ok(options) })` / `enumeration_with` (options read per request).
+- Per-route permission: `crud_routes!(route, "/uri", module, |route, action| { route.permission(Acl::requires("x")); })` runs the closure on each generated route (`action` is the handler name).
 - Settings: `CRUD_LOCALE` (`en`/`es`), `CRUD_LAYOUT`, `CRUD_HANDLER_PREFIX`.
 - Uploads: the app's handler validates the file with its own `#[laravel::input]` struct (`request.validate::<T>()`), stores it, and calls `Crud::store_with(&request, extra)` / `update_with(&request, &id, extra)` with the stored name.
 - Never print record values into Vue-compiled markup: the form takes them as JSON props.

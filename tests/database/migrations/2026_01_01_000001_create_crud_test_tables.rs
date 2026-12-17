@@ -26,6 +26,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.date("born_on").nullable();
             table.string("secret").nullable();
             table.text("notes").nullable();
+            // Not in the `Client` model: only the screens that declare `soft_deletes("deleted_at")` use it.
+            table.date_time("deleted_at").nullable();
         })
         .await?;
     tx.schema()

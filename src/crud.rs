@@ -156,6 +156,7 @@ pub struct Crud<M> {
     pub(crate) wheres: Vec<Condition>,
     pub(crate) scopes: Vec<Scope>,
     pub(crate) row_options: Option<RowOptionsFn>,
+    pub(crate) soft_delete: Option<String>,
     pub(crate) breadcrumb: Vec<Crumb>,
     pub(crate) show_breadcrumb: bool,
     model: PhantomData<fn() -> M>,
@@ -190,6 +191,7 @@ impl<M: Model + Serialize> Crud<M> {
             wheres: Vec::new(),
             scopes: Vec::new(),
             row_options: None,
+            soft_delete: None,
             breadcrumb: Vec::new(),
             show_breadcrumb: true,
             model: PhantomData,
@@ -307,6 +309,15 @@ impl<M: Model + Serialize> Crud<M> {
     #[must_use]
     pub fn row_options(mut self, options: impl Fn(&RowView) -> RowOptions + Send + Sync + 'static) -> Self {
         self.row_options = Some(Box::new(options));
+        self
+    }
+
+    /// Deletes by setting `column` (a nullable datetime, such as `deleted_at`) to now instead of removing
+    /// the row. Rows where it is set no longer appear in the listing and answer `404` to `show`, `edit`
+    /// and `update`. Without it `destroy` deletes the row, as before.
+    #[must_use]
+    pub fn soft_deletes(mut self, column: impl Into<String>) -> Self {
+        self.soft_delete = Some(column.into());
         self
     }
 

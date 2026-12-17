@@ -64,17 +64,17 @@ const separate = (value) => (value === "" ? "" : value.replace("T", " "));
                             <div class="form-check">
                                 <input type="hidden" :name="field.field" value="0">
                                 <input :id="field.field" v-model="values[field.field]" type="checkbox" class="form-check-input"
-                                    :name="field.field" value="1">
+                                    :name="field.field" value="1" :disabled="field.readonly">
                             </div>
                         </template>
 
                         <template v-else-if="field.type === 'textarea' || field.type === 'summernote'">
-                            <textarea :id="field.field" v-model="values[field.field]" :name="field.field" rows="4"
+                            <textarea :id="field.field" v-model="values[field.field]" :name="field.field" rows="4" :disabled="field.readonly"
                                 class="form-control" :class="{ 'is-invalid': problems(field).length }"></textarea>
                         </template>
 
                         <template v-else-if="field.type === 'combobox' || field.type === 'enum'">
-                            <select :id="field.field" v-model="values[field.field]" :name="field.field" class="form-select"
+                            <select :id="field.field" v-model="values[field.field]" :name="field.field" class="form-select" :disabled="field.readonly"
                                 :class="{ 'is-invalid': problems(field).length }">
                                 <option value=""></option>
                                 <option v-for="[key, label] in options(field)" :key="key" :value="key">{{ label }}</option>
@@ -82,7 +82,7 @@ const separate = (value) => (value === "" ? "" : value.replace("T", " "));
                         </template>
 
                         <template v-else-if="field.type === 'multi'">
-                            <select :id="field.field" v-model="values[field.field]" multiple class="form-select"
+                            <select :id="field.field" v-model="values[field.field]" multiple class="form-select" :disabled="field.readonly"
                                 :class="{ 'is-invalid': problems(field).length }">
                                 <option v-for="[key, label] in options(field)" :key="key" :value="key">{{ label }}</option>
                             </select>
@@ -93,14 +93,14 @@ const separate = (value) => (value === "" ? "" : value.replace("T", " "));
                         </template>
 
                         <template v-else-if="field.type === 'datetime'">
-                            <input :id="field.field" v-model="values[field.field]" type="datetime-local" step="1"
+                            <input :id="field.field" v-model="values[field.field]" type="datetime-local" step="1" :disabled="field.readonly"
                                 class="form-control" :class="{ 'is-invalid': problems(field).length }">
                             <input type="hidden" :name="field.field" :value="separate(values[field.field])">
                         </template>
 
                         <template v-else>
                             <input :id="field.field" v-model="values[field.field]" :type="inputType(field)" :name="field.field"
-                                :step="field.type === 'numeric' ? 'any' : undefined" class="form-control"
+                                :step="field.type === 'numeric' ? 'any' : undefined" :disabled="field.readonly" class="form-control"
                                 :class="{ 'is-invalid': problems(field).length }">
                         </template>
 
